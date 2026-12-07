@@ -1,0 +1,58 @@
+
+name: Build SINA AI APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Get SINA AI source
+        uses: actions/checkout@v4
+
+      - name: Install Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Cordova
+        run: npm install -g cordova@13
+
+      - name: Create Android project
+        run: cordova create app com.sinanazeri.sinaai "SINA AI"
+
+      - name: Copy website
+        run: cp index.html app/www/index.html
+
+      - name: Add Android platform
+        run: |
+          cd app
+          cordova platform add android@15.1.0
+
+      - name: Build APK
+        run: |
+          cd app
+          cordova build android --debug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: SINA-AI-APK
+          path: app/platforms/android/app/build/outputs/apk/debug/app-debug.apk
